@@ -1,0 +1,601 @@
+# Python - Checklisty I Elementy Przydatne W Zadaniach Konkursowych
+
+To jest notatka referencyjna do nauki i powtórki. Zawiera małe elementy, checklisty
+i schematy myślenia, które często przydają się w zadaniach programistycznych.
+Nie jest to gotowe rozwiązanie konkretnego zadania.
+
+## 1. Jak Rozbijać Duży Problem
+
+Zawsze rozbij zadanie na małe części:
+
+- dane wejściowe,
+- stan programu,
+- dostępne akcje,
+- zmiana stanu,
+- losowość,
+- warunki końca,
+- wynik,
+- zapis/odczyt danych,
+- obsługa błędów.
+
+Mini pytania do treści zadania:
+
+- Jakie obiekty występują w zadaniu?
+- Jakie mają cechy/liczby/statystyki?
+- Co użytkownik może zrobić?
+- Co program ma policzyć?
+- Kiedy program ma się skończyć?
+- Jak pokazać wynik?
+- Jakie sytuacje brzegowe mogą zepsuć program?
+
+## 2. Struktura Pliku Python
+
+Typowy układ jednego pliku:
+
+```text
+importy
+stałe
+klasy / dataclass
+funkcje pomocnicze
+funkcje od inputu
+funkcje od logiki
+funkcje od wyświetlania
+main()
+if __name__ == "__main__":
+    main()
+```
+
+Checklist:
+
+- [ ] Czy importy są na górze?
+- [ ] Czy magiczne liczby są przeniesione do stałych?
+- [ ] Czy funkcje mają czytelne nazwy?
+- [ ] Czy `main()` nie jest ogromną ścianą kodu?
+- [ ] Czy program uruchamia się od zera?
+
+## 3. Stałe
+
+Stałe są dobre dla wartości, które pojawiają się w wielu miejscach.
+
+Przykłady:
+
+```python
+MAX_TURNS = 30
+BOARD_SIZE = 16
+DICE_SIDES = 6
+START_MONEY = 1000
+START_BONUS = 200
+MIN_VALUE = 0
+MAX_VALUE = 100
+```
+
+Checklist:
+
+- [ ] Czy liczby typu `16`, `30`, `1000` mają nazwę?
+- [ ] Czy łatwo zmienić balans programu?
+- [ ] Czy nazwy stałych są wielkimi literami?
+
+## 4. Input Użytkownika
+
+Nigdy nie zakładaj, że użytkownik wpisze poprawną liczbę.
+
+Schemat:
+
+```python
+def get_int(prompt, min_value=None, max_value=None):
+    while True:
+        try:
+            value = int(input(prompt))
+        except ValueError:
+            print("Podaj liczbę.")
+            continue
+
+        if min_value is not None and value < min_value:
+            print("Za mała liczba.")
+            continue
+
+        if max_value is not None and value > max_value:
+            print("Za duża liczba.")
+            continue
+
+        return value
+```
+
+Checklist:
+
+- [ ] Czy program nie wywala się po wpisaniu tekstu?
+- [ ] Czy liczba jest w dobrym zakresie?
+- [ ] Czy użytkownik dostaje jasny komunikat?
+- [ ] Czy funkcja zwraca gotową liczbę?
+
+## 5. Wybór Tak / Nie
+
+Przydatne przy decyzjach użytkownika.
+
+```python
+def get_yes_no(prompt):
+    while True:
+        answer = input(prompt + " (t/n): ").strip().lower()
+
+        if answer in ("t", "tak", "y", "yes"):
+            return True
+        if answer in ("n", "nie", "no"):
+            return False
+
+        print("Wpisz t albo n.")
+```
+
+Checklist:
+
+- [ ] Czy akceptujesz kilka wersji odpowiedzi?
+- [ ] Czy usuwasz spacje przez `.strip()`?
+- [ ] Czy zmieniasz litery na małe przez `.lower()`?
+
+## 6. Dataclass
+
+`dataclass` jest dobry, gdy obiekt głównie przechowuje dane.
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Entity:
+    name: str
+    money: int = 0
+    score: int = 0
+    position: int = 0
+    items: list = field(default_factory=list)
+```
+
+Ważne:
+
+- dla list używaj `field(default_factory=list)`,
+- nie używaj `items=[]` jako domyślnej wartości.
+
+Checklist:
+
+- [ ] Czy obiekt ma sensowną nazwę?
+- [ ] Czy pola mają typy?
+- [ ] Czy listy mają `default_factory`?
+- [ ] Czy obiekt nie robi zbyt wielu rzeczy naraz?
+
+## 7. Lista Obiektów
+
+Przydatne do graczy, pól, przedmiotów, budynków, zadań, kart.
+
+```python
+items = [
+    Entity("A", money=100),
+    Entity("B", money=200),
+]
+```
+
+Iteracja:
+
+```python
+for item in items:
+    print(item.name, item.money)
+```
+
+Szukanie po nazwie:
+
+```python
+def find_by_name(items, name):
+    for item in items:
+        if item.name == name:
+            return item
+    return None
+```
+
+Checklist:
+
+- [ ] Czy lista ma jednorodne elementy?
+- [ ] Czy umiesz przejść po niej pętlą?
+- [ ] Czy wiesz, co zwrócić, gdy elementu nie ma?
+
+## 8. Plansza / Lista Pól
+
+Plansza w zadaniach konsolowych często może być zwykłą listą.
+
+```python
+board = ["Start", "Pole 1", "Pole 2", "Bonus", "Kara"]
+```
+
+Ruch po okręgu:
+
+```python
+position = (position + steps) % len(board)
+```
+
+Wykrycie przejścia przez początek:
+
+```python
+old_position = position
+raw_position = old_position + steps
+
+if raw_position >= len(board):
+    print("Przejście przez początek.")
+
+position = raw_position % len(board)
+```
+
+Checklist:
+
+- [ ] Czy plansza ma stałą długość?
+- [ ] Czy pozycja nie wychodzi poza listę?
+- [ ] Czy używasz modulo `%`?
+- [ ] Czy obsługujesz przejście przez początek?
+- [ ] Czy pola mają typy albo nazwy?
+
+## 9. Tury
+
+Schemat turowy:
+
+```python
+current_index = 0
+
+while running:
+    current = players[current_index]
+
+    # akcja aktualnego uczestnika
+
+    current_index = (current_index + 1) % len(players)
+```
+
+Checklist:
+
+- [ ] Czy wiesz, kto jest aktualny?
+- [ ] Czy po ostatnim uczestniku wracasz do pierwszego?
+- [ ] Czy po każdej turze sprawdzasz koniec?
+- [ ] Czy pomijasz nieaktywnych uczestników, jeśli zadanie tego wymaga?
+
+## 10. Losowość
+
+Najczęstsze funkcje:
+
+```python
+import random
+
+random.randint(1, 6)       # liczba całkowita od 1 do 6
+random.choice(items)       # losowy element listy
+random.shuffle(items)      # przetasowanie listy
+random.sample(items, 2)    # 2 różne losowe elementy
+```
+
+Checklist:
+
+- [ ] Czy lista nie jest pusta przed `random.choice()`?
+- [ ] Czy zakres `randint()` jest poprawny?
+- [ ] Czy rozumiesz, że `shuffle()` zmienia listę w miejscu?
+- [ ] Czy losowość nie blokuje testowania programu?
+
+## 11. Talia Bez Powtórek
+
+Przydatne do kart, zdarzeń i losowych efektów, które mają się nie powtarzać.
+
+Schemat:
+
+```python
+class Deck:
+    def __init__(self, cards):
+        self.cards = cards[:]
+        self.used = []
+        random.shuffle(self.cards)
+
+    def draw(self):
+        if not self.cards:
+            self.cards = self.used[:]
+            self.used.clear()
+            random.shuffle(self.cards)
+
+        card = self.cards.pop()
+        self.used.append(card)
+        return card
+```
+
+Checklist:
+
+- [ ] Czy talia jest tasowana na początku?
+- [ ] Czy karta trafia do użytych?
+- [ ] Czy po wyczerpaniu talii użyte karty wracają?
+- [ ] Czy nie losujesz z pustej listy?
+
+## 12. Słowniki Do Efektów
+
+Słownik jest dobry do prostych danych konfiguracyjnych.
+
+```python
+effect = {
+    "name": "Premia",
+    "money": 100,
+    "score": 10,
+    "move": 0,
+}
+```
+
+Bezpieczne pobieranie:
+
+```python
+money_change = effect.get("money", 0)
+score_change = effect.get("score", 0)
+```
+
+Checklist:
+
+- [ ] Czy klucze mają spójne nazwy?
+- [ ] Czy używasz `.get()`, gdy klucz może nie istnieć?
+- [ ] Czy efekty są proste i czytelne?
+
+## 13. Zmiana Stanu
+
+Dobra funkcja zmieniająca stan:
+
+- przyjmuje obiekt lub dane,
+- robi jedną konkretną rzecz,
+- ma czytelną nazwę,
+- nie pyta użytkownika, jeśli nie musi.
+
+Przykład schematu:
+
+```python
+def add_money(entity, amount):
+    entity.money += amount
+```
+
+```python
+def add_score(entity, amount):
+    entity.score += amount
+```
+
+Checklist:
+
+- [ ] Czy funkcja robi jedną rzecz?
+- [ ] Czy nazwa mówi, co się zmienia?
+- [ ] Czy nie mieszasz inputu, logiki i wyświetlania bez potrzeby?
+
+## 14. Zakres Wartości
+
+Przydatne dla zdrowia, energii, reputacji, zadowolenia.
+
+```python
+def clamp(value, min_value, max_value):
+    return max(min_value, min(value, max_value))
+```
+
+Użycie:
+
+```python
+energy = clamp(energy, 0, 100)
+```
+
+Checklist:
+
+- [ ] Czy statystyki nie spadają poniżej zera?
+- [ ] Czy statystyki nie rosną bez limitu, jeśli nie powinny?
+- [ ] Czy po zmianach wywołujesz ograniczenie zakresu?
+
+## 15. Warunki Końca
+
+Typowe warunki końca:
+
+- osiągnięto limit tur,
+- ktoś ma wynik większy niż X,
+- ktoś ma pieniądze <= 0,
+- zebrano wymagane elementy,
+- lista zadań jest pusta,
+- użytkownik wybrał koniec.
+
+Schemat:
+
+```python
+def is_finished(turn, max_turns, entities):
+    if turn >= max_turns:
+        return True
+
+    for entity in entities:
+        if entity.money <= 0:
+            return True
+
+    return False
+```
+
+Checklist:
+
+- [ ] Czy koniec jest sprawdzany po każdej turze?
+- [ ] Czy pokazujesz powód końca?
+- [ ] Czy program nie działa w nieskończoność?
+
+## 16. Ranking
+
+Sortowanie po wyniku:
+
+```python
+ranking = sorted(entities, key=lambda entity: entity.score, reverse=True)
+```
+
+Wypisanie:
+
+```python
+for place, entity in enumerate(ranking, start=1):
+    print(place, entity.name, entity.score)
+```
+
+Checklist:
+
+- [ ] Czy sortujesz malejąco przez `reverse=True`?
+- [ ] Czy wynik jest liczony w jednym miejscu?
+- [ ] Czy obsługujesz remis, jeśli zadanie tego wymaga?
+
+## 17. JSON
+
+Zapis prostych wyników:
+
+```python
+import json
+
+data = {
+    "name": "Ala",
+    "score": 120,
+}
+
+with open("result.json", "w", encoding="utf-8") as file:
+    json.dump(data, file, ensure_ascii=False, indent=4)
+```
+
+Odczyt:
+
+```python
+with open("result.json", "r", encoding="utf-8") as file:
+    data = json.load(file)
+```
+
+Checklist:
+
+- [ ] Czy zapisujesz tylko proste dane: str, int, list, dict?
+- [ ] Czy używasz `encoding="utf-8"`?
+- [ ] Czy ustawiasz `ensure_ascii=False` dla polskich znaków?
+- [ ] Czy plik ma sensowną nazwę?
+
+## 18. Wyświetlanie W Konsoli
+
+Prosty separator:
+
+```python
+def print_line():
+    print("-" * 40)
+```
+
+Nagłówek:
+
+```python
+def print_header(title):
+    print()
+    print("=" * 40)
+    print(title)
+    print("=" * 40)
+```
+
+Checklist:
+
+- [ ] Czy użytkownik widzi aktualny stan?
+- [ ] Czy komunikaty są krótkie?
+- [ ] Czy menu ma numerowane opcje?
+- [ ] Czy po akcji widać, co się stało?
+
+## 19. Testowanie Ręczne
+
+Po każdej większej funkcji zadaj pytania:
+
+- [ ] Czy działa normalny przypadek?
+- [ ] Czy działa minimalna wartość?
+- [ ] Czy działa maksymalna wartość?
+- [ ] Czy działa zły input?
+- [ ] Czy pusta lista nie psuje programu?
+- [ ] Czy pieniądze/punkty mogą zejść poniżej zera?
+- [ ] Czy program kończy się poprawnie?
+
+Przykładowe testy:
+
+- wpisz tekst zamiast liczby,
+- wpisz liczbę za małą,
+- wpisz liczbę za dużą,
+- doprowadź wartość do zera,
+- sprawdź ostatni element listy,
+- sprawdź przejście z końca planszy na początek.
+
+## 20. Częste Błędy
+
+- `ValueError` po złym inpucie.
+- `IndexError` po wyjściu poza listę.
+- `NameError` przez literówkę w nazwie.
+- `TypeError` przez dodawanie tekstu do liczby.
+- Pusta lista w `random.choice()`.
+- Zapomniane `return`.
+- Funkcja robi za dużo rzeczy.
+- Brak warunku końca pętli.
+- Domyślna lista w klasie ustawiona jako `[]`.
+
+## 21. Szybka Diagnostyka
+
+Jeśli coś nie działa:
+
+1. Przeczytaj błąd od dołu.
+2. Sprawdź numer linii.
+3. Wypisz zmienne przez `print()`.
+4. Zmniejsz problem do jednej funkcji.
+5. Sprawdź typ danych przez `type()`.
+
+Przykład:
+
+```python
+print("DEBUG:", value, type(value))
+```
+
+## 22. Co Sprawdzać W Internecie
+
+Bezpieczne, małe zapytania:
+
+```text
+python dataclass default_factory
+python input validation try except
+python random choice empty list
+python modulo list index
+python json dump utf-8
+python sorted key lambda
+python remove item from list
+python enumerate start
+```
+
+Najlepsze źródła:
+
+- oficjalna dokumentacja Pythona,
+- krótkie odpowiedzi o składni,
+- przykłady pojedynczych funkcji.
+
+Unikać:
+
+- gotowych pełnych projektów,
+- kopiowania całych rozwiązań,
+- generatorów kodu,
+- AI,
+- repozytoriów udających notatki, ale zawierających pełny gotowy projekt.
+
+## 23. Mini Plan Implementacji Dowolnego Zadania
+
+Kolejność:
+
+1. Dane i klasy.
+2. Input.
+3. Jedna podstawowa akcja.
+4. Pętla programu.
+5. Warunek końca.
+6. Dodatkowe akcje.
+7. Losowość.
+8. Wynik/ranking.
+9. Zapis pliku, jeśli potrzebny.
+10. Poprawa komunikatów.
+
+Checklist końcowy:
+
+- [ ] Program startuje.
+- [ ] Program da się ukończyć.
+- [ ] Input jest odporny na błędy.
+- [ ] Nie ma nieskończonej pętli.
+- [ ] Wynik jest pokazany.
+- [ ] Kod jest podzielony na funkcje.
+- [ ] Nazwy są czytelne.
+- [ ] Nie ma zbędnych bibliotek.
+- [ ] Ostatni test od zera działa.
+
+## 24. Najkrótszy Schemat Myślenia
+
+```text
+Co przechowuję?
+Co pokazuję?
+Co użytkownik wybiera?
+Co się zmienia?
+Kiedy kończę?
+Jak pokazuję wynik?
+```
+
+Jeśli utkniesz, wróć do tych sześciu pytań.
